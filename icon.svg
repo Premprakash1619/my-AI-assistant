@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <radialGradient id="core" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="45%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <circle cx="128" cy="128" r="88" stroke="url(#ring)" stroke-width="6" opacity="0.55"/>
+  <circle cx="128" cy="128" r="68" stroke="url(#ring)" stroke-width="3" stroke-dasharray="12 10" opacity="0.8"/>
+  <circle cx="128" cy="128" r="48" fill="url(#core)"/>
+  <path d="M104 128v-10m12 22v-32m12 40v-48m12 36v-24m12 14v-6" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+</svg>
