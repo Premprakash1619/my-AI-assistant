@@ -1,0 +1,19 @@
+{
+  "name": "Personal AI Assistant",
+  "short_name": "AI Assistant",
+  "description": "Multilingual voice-controlled personal AI assistant with biometrics, far-field listening, app/video operator, custom rename, and smart call handling.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#0ea5e9",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities", "lifestyle"]
+}

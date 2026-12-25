@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Personal AI Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <div id="wallpaper-bg" class="wallpaper-bg" aria-hidden="true"></div>
+  <div class="app-shell">
+    <!-- Desktop / Laptop Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./assets/icon.svg" alt="Assistant Icon" />
+        <div class="brand-info">
+          <div class="brand-name" id="sidebar-name">Nova</div>
+          <div class="brand-sub">Personal AI Operator</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="sidebar-nav">
+        <button class="nav-item active" data-view="assistant"><span class="nav-icon">🎙️</span><span>Assistant</span></button>
+        <button class="nav-item" data-view="apps"><span class="nav-icon">🚀</span><span>Apps &amp; Video</span></button>
+        <button class="nav-item" data-view="news"><span class="nav-icon">📰</span><span>News &amp; Weather</span></button>
+        <button class="nav-item" data-view="calls"><span class="nav-icon">📞</span><span>Smart Calls</span><span class="nav-badge danger hidden" id="call-nav-badge">LIVE</span></button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">🕘</span><span>History</span></button>
+        <button class="nav-item" data-view="profile"><span class="nav-icon">👤</span><span>Profile</span></button>
+        <button class="nav-item" data-view="security"><span class="nav-icon">🛡️</span><span>Security</span></button>
+        <button class="nav-item" data-view="themes"><span class="nav-icon">🎨</span><span>Themes</span></button>
+        <button class="nav-item" data-view="operators"><span class="nav-icon">🖥️</span><span>Operators</span></button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙️</span><span>Settings</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="env-pill">
+          <span class="dot" id="bridge-dot"></span>
+          <span id="bridge-status-text">PC Bridge: checking...</span>
+        </div>
+        <div class="env-pill">
+          <span class="dot online" id="net-dot"></span>
+          <span id="env-summary">Detecting device...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="assistant-name-btn" id="open-rename-btn" title="Click to rename assistant instantly">
+            <span>✨</span>
+            <span id="topbar-assistant-name">Nova</span>
+            <span class="text-muted text-small">✎</span>
+          </button>
+          <span class="status-chip">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-label">Ready</span>
+          </span>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-btn" id="topbar-themes-btn" title="Open Color Theme Gallery">🎨</button>
+          <button class="icon-btn hide-mobile" id="topbar-voice-toggle" title="Switch Male/Female voice">♀️ Female</button>
+          <button class="icon-btn" id="topbar-handsfree-btn" title="Toggle continuous hands-free listening">🎧 Hands-Free</button>
+          <button class="icon-btn danger" id="topbar-stop-btn" title="Stop speaking or pause media">⏹ Stop</button>
+          <button class="icon-btn" id="topbar-lock-btn" title="Lock assistant">🔒</button>
+        </div>
+      </header>
+
+      <main class="content-scroll">
+        <!-- ==================== 1. ASSISTANT HUB ==================== -->
+        <section class="view active" id="view-assistant">
+          <div class="assistant-grid">
+            <div class="card orb-panel">
+              <div class="orb-wrap" id="voice-orb" title="Tap to start or stop listening">
+                <div class="orb-ring outer"></div>
+                <div class="orb-ring"></div>
+                <div class="orb">
+                  <span class="orb-emoji" id="orb-emoji">🎙️</span>
+                  <span class="orb-label" id="orb-label">Tap to Talk</span>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-weight:700;font-size:1.1rem;" id="orb-title">Hi! I'm Nova</div>
+                <div class="text-small text-muted" id="orb-wake-hint">Say "Hey Nova" from near or far distance</div>
+              </div>
+
+              <div class="audio-meter" title="Live microphone level">
+                <div class="audio-meter-fill" id="audio-meter-fill"></div>
+              </div>
+
+              <div class="orb-controls">
+                <button class="icon-btn primary" id="btn-listen-toggle">🎙️ Start Listening</button>
+                <button class="icon-btn" id="btn-pause-resume">⏸ Pause</button>
+                <button class="icon-btn" id="btn-sim-call-quick">📞 Test Call</button>
+              </div>
+
+              <div class="field w-full" style="margin-bottom:4px;text-align:left;">
+                <label>Distance / Far-Field Mic Sensitivity</label>
+                <select class="select" id="quick-distance">
+                  <option value="near">Near (0.5m – Normal Gain 1x)</option>
+                  <option value="room" selected>Room Distance (1–3m – Boost 2x)</option>
+                  <option value="far">Far Field (3–6m – High Boost 3.4x)</option>
+                </select>
+              </div>
+
+              <div class="field w-full" style="margin-bottom:4px;text-align:left;">
+                <label>Language (Voice &amp; Typing — All World Languages)</label>
+                <select class="select" id="quick-lang"></select>
+              </div>
+
+              <div class="transcript-box" id="live-transcript">Live speech transcript will appear here...</div>
+
+              <div class="quick-chips">
+                <button class="chip" data-cmd="Daily briefing">Daily Briefing</button>
+                <button class="chip" data-cmd="Weather report">Weather</button>
+                <button class="chip" data-cmd="Top news">Top News</button>
+                <button class="chip" data-cmd="Tech news">Tech News</button>
+                <button class="chip" data-cmd="Sports news">Sports News</button>
+                <button class="chip" data-cmd="Open YouTube">Open YouTube</button>
+                <button class="chip" data-cmd="Pause">Pause</button>
+                <button class="chip" data-cmd="Resume">Resume</button>
+                <button class="chip" data-cmd="Switch to male voice">Male Voice</button>
+                <button class="chip" data-cmd="Simulate incoming call">Test Call</button>
+              </div>
+            </div>
+
+            <div class="card chat-card">
+              <div class="chat-header">
+                <div>
+                  <strong id="chat-title">Conversation with Nova</strong>
+                  <div class="text-small text-muted" id="chat-subtitle">Multilingual text &amp; voice • Instant responses</div>
+                </div>
+                <div class="row">
+                  <button class="icon-btn" id="btn-greet">👋 Greet Me</button>
+                  <button class="icon-btn" id="btn-clear-chat">🧹 Clear View</button>
+                </div>
+              </div>
+              <div class="chat-messages" id="chat-messages"></div>
+              <form class="chat-composer" id="chat-form">
+                <input type="text" id="chat-input" placeholder="Type in any language in the world (e.g. 'Open Spotify', 'வணக்கம்', 'Hola')..." autocomplete="off" />
+                <button type="button" class="icon-btn" id="btn-mic-once" title="Single voice command">🎤</button>
+                <button type="submit" class="icon-btn primary">Send</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. APPS & VIDEO ==================== -->
+        <section class="view" id="view-apps">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Apps &amp; Video Operator</h1>
+              <p class="page-subtitle">Open apps &amp; videos by voice or tap — pause, stop, resume, or talk right in the middle of watching.</p>
+            </div>
+            <div class="row">
+              <button class="icon-btn primary" id="btn-play-demo-video">▶️ Play Demo Video</button>
+              <label class="icon-btn" style="cursor:pointer;">
+                📂 Local Video
+                <input type="file" id="local-video-input" accept="video/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Active Media Stage -->
+          <div class="card media-stage" id="media-stage">
+            <div class="row space-between mb-1">
+              <div>
+                <strong id="media-title">No Video Playing</strong>
+                <div class="text-small text-muted" id="media-status">Ask "Play video ..." or choose a file/link below.</div>
+              </div>
+              <div class="row">
+                <button class="icon-btn" id="media-pause-btn">⏸ Pause</button>
+                <button class="icon-btn" id="media-mute-btn">🔊 Mute</button>
+                <button class="icon-btn danger" id="media-close-btn">✕ Close</button>
+              </div>
+            </div>
+            <div class="media-viewport" id="media-viewport">
+              <div class="media-placeholder">
+                <div style="font-size:2.4rem;">🎬</div>
+                <div>Say <strong>"Play video lo-fi music"</strong> or click <strong>Play Demo Video</strong>.</div>
+                <div class="text-small mt-1">Mid-video commands: <em>"Stop", "Pause", "Resume", "Mute", "Volume up/down"</em></div>
+              </div>
+            </div>
+            <form class="row mt-2" id="video-url-form">
+              <input class="input" id="video-url-input" style="flex:1;" placeholder="Paste YouTube URL, direct MP4 URL, or search query..." />
+              <button class="icon-btn primary" type="submit">Play</button>
+            </form>
+          </div>
+
+          <!-- Built-in Internal App Stage -->
+          <div class="card hidden" id="internal-app-stage" style="margin-bottom:18px;border-color:var(--border-strong);">
+            <div class="row space-between mb-1">
+              <strong id="internal-app-title">App</strong>
+              <button class="icon-btn danger" id="internal-app-close">✕ Close App</button>
+            </div>
+            <div id="internal-app-body"></div>
+          </div>
+
+          <div class="card">
+            <div class="row space-between mb-1">
+              <h2 class="card-title" style="margin:0;">Installed &amp; Web App Launcher</h2>
+              <input class="input" id="app-search" style="max-width:240px;" placeholder="Search apps..." />
+            </div>
+            <div class="app-grid mt-2" id="app-grid"></div>
+          </div>
+
+          <div class="card mt-2">
+            <h2 class="card-title">Add Custom App Shortcut</h2>
+            <form class="grid-4" id="custom-app-form" style="align-items:end;">
+              <div class="field" style="margin:0;"><label>App Name</label><input class="input" id="capp-name" required placeholder="e.g. Figma" /></div>
+              <div class="field" style="margin:0;"><label>Web URL or Scheme</label><input class="input" id="capp-url" required placeholder="https://figma.com" /></div>
+              <div class="field" style="margin:0;"><label>PC Command (optional)</label><input class="input" id="capp-win" placeholder="e.g. figma.exe" /></div>
+              <button class="icon-btn primary" type="submit" style="height:40px;">+ Add App</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== 2B. DAILY NEWS & WEATHER / CLIMATE ==================== -->
+        <section class="view" id="view-news">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Daily News, Weather &amp; Climate</h1>
+              <p class="page-subtitle">Location-based weather, climate advice, air quality &amp; daily headlines across every category.</p>
+            </div>
+            <div class="row">
+              <button class="icon-btn primary" id="btn-daily-briefing">🎙️ Speak Daily Briefing</button>
+              <button class="icon-btn" id="btn-refresh-nw">🔄 Refresh All</button>
+            </div>
+          </div>
+
+          <!-- Weather & Climate Card -->
+          <div class="card weather-hero">
+            <div class="row space-between mb-1">
+              <div>
+                <h2 class="card-title" style="margin:0;">🌦️ Location Weather &amp; Climate Report</h2>
+                <div class="text-small text-muted" id="weather-updated">Tap "Use My Location" or search a city.</div>
+              </div>
+              <div class="row">
+                <button class="icon-btn" id="btn-weather-gps">📍 Use My Location</button>
+                <button class="icon-btn" id="btn-weather-unit">°C / °F</button>
+                <button class="icon-btn primary" id="btn-weather-speak">🔊 Speak</button>
+              </div>
+            </div>
+
+            <form class="row mb-1" id="weather-search-form">
+              <input class="input" id="weather-city-input" placeholder="Search city (e.g. Chennai, Mumbai, London, New York, Tokyo)..." style="flex:1;min-width:200px;" />
+              <button class="icon-btn primary" type="submit">Check Weather</button>
+            </form>
+
+            <div class="weather-main mt-2">
+              <div class="weather-temp-wrap">
+                <div class="weather-icon-lg" id="weather-icon">🌤️</div>
+                <div>
+                  <div class="weather-temp" id="weather-temp">--°C</div>
+                  <div style="font-weight:600;" id="weather-condition">Waiting for location...</div>
+                  <div class="text-small text-muted" id="weather-location-label">—</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div class="badge" id="weather-climate-zone">Climate Zone</div>
+                <div class="text-small text-muted mt-1" id="weather-climate-desc" style="max-width:300px;">—</div>
+                <div class="mt-1"><span class="badge" id="weather-aqi-badge">AQI: --</span></div>
+              </div>
+            </div>
+
+            <div class="weather-metrics" id="weather-metrics"></div>
+            <div class="advice-list" id="weather-advice"></div>
+            <div class="forecast-strip" id="weather-forecast"></div>
+          </div>
+
+          <!-- Daily News Card -->
+          <div class="card mt-2">
+            <div class="row space-between mb-1">
+              <div>
+                <h2 class="card-title" style="margin:0;">📰 Daily News — Full Pin-to-Pin Format</h2>
+                <div class="text-small text-muted" id="news-status-text">Detailed stories with key points, timestamps, full report &amp; voice reader.</div>
+              </div>
+              <div class="row">
+                <select class="select" id="news-edition-select" style="width:auto;min-width:155px;"></select>
+                <button class="icon-btn primary" id="btn-news-speak-full">🔊 Read Full News</button>
+                <button class="icon-btn" id="btn-news-speak">⚡ Headlines Only</button>
+                <button class="icon-btn" id="btn-news-view-mode" title="Toggle Pin-to-Pin Detailed vs Compact view">📌 Pin-to-Pin</button>
+                <button class="icon-btn" id="btn-news-saved">★ Saved (<span id="saved-news-count">0</span>)</button>
+              </div>
+            </div>
+
+            <div class="news-categories" id="news-categories"></div>
+
+            <form class="row mb-1" id="news-search-form">
+              <input class="input" id="news-search-input" placeholder="Search any news topic (e.g. AI, cricket, monsoon, finance)..." style="flex:1;min-width:200px;" />
+              <button class="icon-btn" type="submit">Search News</button>
+            </form>
+
+            <div class="news-grid mt-2" id="news-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. SMART CALLS ==================== -->
+        <section class="view" id="view-calls">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Smart Call Recognition &amp; Auto-Answer</h1>
+              <p class="page-subtitle">Voice-controlled pickup, answer, mute, speaker, hold, decline, AI call screening &amp; auto-answer rules.</p>
+            </div>
+            <button class="icon-btn primary" id="btn-sim-call-main">📲 Simulate Incoming Call</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title">Test Call Scenarios</h2>
+              <p class="card-desc">Trigger a live incoming call ringtone and say "pickup", "answer it", "mute", "hold", or "decline".</p>
+              <div class="grid-2" id="call-presets"></div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Auto-Answer &amp; Phone Call Rules</h2>
+              <div class="field">
+                <label>Auto-Answer Mode</label>
+                <select class="select" id="call-auto-mode">
+                  <option value="off">Off (Manual or Voice Command Only)</option>
+                  <option value="vip">VIP Contacts Only</option>
+                  <option value="handsfree">When Hands-Free Mode is ON</option>
+                  <option value="all">All Incoming Calls</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Auto-Answer Delay: <strong id="call-delay-val">5s</strong></label>
+                <input type="range" id="call-auto-delay" min="2" max="15" value="5" class="w-full" />
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Auto-Speakerphone on Answer</div><div class="toggle-hint">Switch to loudspeaker for hands-free calls</div></div>
+                <label class="switch"><input type="checkbox" id="call-auto-speaker" /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Require Owner Voice Verification</div><div class="toggle-hint">Verify voiceprint before voice pickup</div></div>
+                <label class="switch"><input type="checkbox" id="call-voice-verify" /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">AI Spam Guard</div><div class="toggle-hint">Auto-block known spam/blocked numbers</div></div>
+                <label class="switch"><input type="checkbox" id="call-block-spam" /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Do Not Disturb (DND)</div><div class="toggle-hint">Silence calls except Emergency Contact</div></div>
+                <label class="switch"><input type="checkbox" id="call-dnd" /><span class="slider"></span></label>
+              </div>
+              <div class="field mt-2">
+                <label>Quick Decline SMS Auto-Reply</label>
+                <input class="input" id="call-quick-sms" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h2 class="card-title">Trusted / Blocked Contacts</h2>
+              <div id="contacts-list"></div>
+              <form class="row mt-2" id="add-contact-form">
+                <input class="input" id="contact-name" placeholder="Name" style="flex:1;min-width:110px;" required />
+                <input class="input" id="contact-phone" placeholder="Phone" style="flex:1;min-width:110px;" required />
+                <label class="text-small row" style="gap:4px;"><input type="checkbox" id="contact-vip" /> VIP</label>
+                <button class="icon-btn primary" type="submit">+ Add</button>
+              </form>
+            </div>
+            <div class="card">
+              <h2 class="card-title">Call Log &amp; Screening Transcripts</h2>
+              <div id="call-logs-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. HISTORY ==================== -->
+        <section class="view" id="view-history">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Profile &amp; Command History</h1>
+              <p class="page-subtitle">Search, filter, bookmark, and export every voice command, chat, app launch, and call action.</p>
+            </div>
+            <div class="row">
+              <button class="icon-btn" id="btn-export-history-json">⬇ JSON</button>
+              <button class="icon-btn" id="btn-export-history-csv">⬇ CSV</button>
+              <button class="icon-btn danger" id="btn-clear-history">🗑 Clear All</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row space-between mb-1">
+              <input class="input" id="history-search" style="flex:1;min-width:200px;" placeholder="Search history..." />
+              <select class="select" id="history-filter" style="max-width:190px;">
+                <option value="all">All Categories</option>
+                <option value="voice">Voice Commands</option>
+                <option value="text">Typed Chats</option>
+                <option value="apps">Apps Opened</option>
+                <option value="media">Video &amp; Media</option>
+                <option value="calls">Phone Calls</option>
+                <option value="system">System &amp; Renames</option>
+                <option value="starred">★ Starred Only</option>
+              </select>
+            </div>
+            <div id="history-list" class="mt-2"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. PROFILE ==================== -->
+        <section class="view" id="view-profile">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">User Profile &amp; Voiceprint</h1>
+              <p class="page-subtitle">Manage your registered details so your assistant communicates personally and accurately.</p>
+            </div>
+            <button class="icon-btn primary" id="btn-rerun-onboarding">🗣️ Voice-Guided Setup</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title">Registered Details</h2>
+              <form id="profile-form">
+                <div class="grid-2">
+                  <div class="field"><label>Full Name</label><input class="input" id="prof-fullname" /></div>
+                  <div class="field"><label>Preferred Nickname</label><input class="input" id="prof-nickname" /></div>
+                  <div class="field"><label>Email</label><input class="input" type="email" id="prof-email" /></div>
+                  <div class="field"><label>Phone Number</label><input class="input" type="tel" id="prof-phone" /></div>
+                  <div class="field"><label>Date of Birth</label><input class="input" type="date" id="prof-dob" /></div>
+                  <div class="field"><label>City / Region</label><input class="input" id="prof-city" /></div>
+                  <div class="field"><label>Profession / Role</label><input class="input" id="prof-profession" /></div>
+                  <div class="field"><label>Greeting Style</label>
+                    <select class="select" id="prof-greeting">
+                      <option value="friendly">Friendly &amp; Warm</option>
+                      <option value="formal">Professional &amp; Formal</option>
+                      <option value="concise">Short &amp; Direct</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Emergency Contact Name</label><input class="input" id="prof-emerg-name" /></div>
+                  <div class="field"><label>Emergency Contact Phone</label><input class="input" id="prof-emerg-phone" /></div>
+                </div>
+                <button class="icon-btn primary mt-1" type="submit">💾 Save Profile</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Owner Voiceprint Recognition</h2>
+              <p class="card-desc">Enroll your voice pitch &amp; energy profile locally so the assistant recognizes your voice during calls and security checks.</p>
+              <div class="field">
+                <label>Voice Passphrase</label>
+                <input class="input" id="prof-passphrase" placeholder="e.g. my voice unlock" />
+              </div>
+              <div class="env-pill mb-1" id="voiceprint-status">Not enrolled yet.</div>
+              <div class="row mt-2">
+                <button class="icon-btn primary" id="btn-enroll-voiceprint">🎙️ Enroll My Voice (3s)</button>
+                <button class="icon-btn danger" id="btn-clear-voiceprint">Reset</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. SECURITY ==================== -->
+        <section class="view" id="view-security">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Biometrics &amp; Security Center</h1>
+              <p class="page-subtitle">WebAuthn Fingerprint / Face ID / Windows Hello, PBKDF2 PIN hashing, AES-256-GCM backups &amp; audit trail.</p>
+            </div>
+            <button class="icon-btn danger" id="btn-lock-now">🔒 Lock Now</button>
+          </div>
+
+          <div class="grid-3 mb-1">
+            <div class="stat-card"><div class="stat-value" id="sec-score">20%</div><div class="stat-label">Security Score</div></div>
+            <div class="stat-card"><div class="stat-value" id="sec-bio-state">Off</div><div class="stat-label">Biometric Passkey</div></div>
+            <div class="stat-card"><div class="stat-value" id="sec-pin-state">Not Set</div><div class="stat-label">PIN Protection</div></div>
+          </div>
+
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h2 class="card-title">Biometric &amp; PIN Lock</h2>
+              <div id="sec-checklist" class="mb-1"></div>
+              <div class="row mt-2">
+                <button class="icon-btn primary" id="btn-setup-biometric">🫀 Enable Biometrics (Face / Touch / Hello)</button>
+                <button class="icon-btn" id="btn-test-biometric">Verify Now</button>
+              </div>
+              <form class="row mt-2" id="pin-form">
+                <input class="input" id="new-pin-input" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Set 4–12 digit PIN" style="flex:1;" required />
+                <button class="icon-btn primary" type="submit">Set PIN</button>
+              </form>
+              <div class="field mt-2">
+                <label>Auto-Lock After Inactivity</label>
+                <select class="select" id="sec-autolock">
+                  <option value="0">Never</option>
+                  <option value="1">1 Minute</option>
+                  <option value="5">5 Minutes</option>
+                  <option value="15">15 Minutes</option>
+                  <option value="30">30 Minutes</option>
+                </select>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Require Unlock on App Start</div></div>
+                <label class="switch"><input type="checkbox" id="sec-lock-on-start" /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Privacy Mode</div><div class="toggle-hint">Mask sensitive details in history &amp; profile</div></div>
+                <label class="switch"><input type="checkbox" id="sec-privacy-mode" /><span class="slider"></span></label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Encrypted Backup (AES-256-GCM)</h2>
+              <p class="card-desc">Export or restore your profile, custom apps, contacts, and settings with password encryption.</p>
+              <div class="field">
+                <label>Backup Password</label>
+                <input class="input" type="password" id="backup-password" placeholder="Password to encrypt/decrypt backup" />
+              </div>
+              <div class="row">
+                <button class="icon-btn primary" id="btn-export-backup">⬇ Export Encrypted</button>
+                <label class="icon-btn" style="cursor:pointer;">
+                  ⬆ Import Backup
+                  <input type="file" id="import-backup-input" accept=".json" class="hidden" />
+                </label>
+              </div>
+
+              <h3 class="card-title mt-2" style="font-size:0.95rem;">Security Audit Log</h3>
+              <div id="sec-audit-log" style="max-height:220px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6B. COLOR THEME GALLERY ==================== -->
+        <section class="view" id="view-themes">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Color Theme &amp; Wallpaper Gallery</h1>
+              <p class="page-subtitle">Pick a visual theme card like a photo gallery, upload a custom wallpaper photo, or fine-tune accent colors.</p>
+            </div>
+            <div class="row">
+              <button class="icon-btn active" id="theme-filter-all" data-theme-filter="all">All (12)</button>
+              <button class="icon-btn" id="theme-filter-dark" data-theme-filter="dark">🌙 Dark</button>
+              <button class="icon-btn" id="theme-filter-light" data-theme-filter="light">☀️ Light</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Choose Your Theme</h2>
+            <p class="card-desc">Click any theme card to apply it instantly across your assistant — or say <em>"Change theme to Sunset"</em> or <em>"Aurora theme"</em>.</p>
+            <div class="theme-gallery-grid" id="theme-gallery-grid"></div>
+          </div>
+
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h2 class="card-title">🖼️ Custom Photo Wallpaper</h2>
+              <p class="card-desc">Upload any image from your device to sit behind the glassmorphic interface.</p>
+              <div class="wallpaper-preview-box mb-1" id="wallpaper-preview-box">No custom photo selected</div>
+              <div class="row">
+                <label class="icon-btn primary" style="cursor:pointer;">
+                  📂 Upload Photo
+                  <input type="file" id="wallpaper-file-input" accept="image/*" class="hidden" />
+                </label>
+                <button class="icon-btn danger" id="btn-clear-wallpaper">Clear Photo</button>
+              </div>
+              <div class="grid-2 mt-2">
+                <div class="field"><label>Blur: <span id="val-wp-blur">6px</span></label><input type="range" id="wp-blur-range" min="0" max="20" value="6" /></div>
+                <div class="field"><label>Dim Overlay: <span id="val-wp-dim">45%</span></label><input type="range" id="wp-dim-range" min="0" max="90" value="45" /></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">🎚️ Custom Accent Colors</h2>
+              <p class="card-desc">Fine-tune the primary &amp; secondary highlight colors on top of any gallery theme.</p>
+              <div class="grid-2">
+                <div class="field">
+                  <label>Primary Color</label>
+                  <input type="color" id="custom-primary-picker" value="#38bdf8" style="width:100%;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);cursor:pointer;" />
+                </div>
+                <div class="field">
+                  <label>Accent Color</label>
+                  <input type="color" id="custom-accent-picker" value="#818cf8" style="width:100%;height:44px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);cursor:pointer;" />
+                </div>
+              </div>
+              <div class="row mt-2">
+                <button class="icon-btn primary" id="btn-apply-custom-colors">Apply Colors</button>
+                <button class="icon-btn" id="btn-reset-custom-colors">Reset to Theme Default</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. OPERATORS ==================== -->
+        <section class="view" id="view-operators">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Device Operators (PC, Laptop &amp; Mobile)</h1>
+              <p class="page-subtitle">Connect native desktop &amp; mobile automation so your voice controls real OS apps, media, volume, and calls.</p>
+            </div>
+            <button class="icon-btn primary" id="btn-ping-bridge">🔄 Check PC Bridge</button>
+          </div>
+
+          <div class="grid-4 mb-1">
+            <div class="stat-card"><div class="stat-value" id="env-device">—</div><div class="stat-label">Device Type</div></div>
+            <div class="stat-card"><div class="stat-value" id="env-os">—</div><div class="stat-label">Operating System</div></div>
+            <div class="stat-card"><div class="stat-value" id="env-battery">—</div><div class="stat-label">Battery</div></div>
+            <div class="stat-card"><div class="stat-value" id="env-secure">—</div><div class="stat-label">Biometric Context</div></div>
+          </div>
+
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h2 class="card-title">Windows PC / Laptop Operator Bridge</h2>
+              <p class="card-desc">Built-in PowerShell script with zero installs. Serves this app at <code>http://127.0.0.1:8787</code> for full biometrics AND launches real Windows apps (Notepad, Calculator, Chrome, VS Code, Explorer), controls volume, and media keys.</p>
+              <div class="field">
+                <label>Bridge URL</label>
+                <input class="input" id="op-bridge-url" value="http://127.0.0.1:8787" />
+              </div>
+              <div class="field">
+                <label>Optional Shared Token (security)</label>
+                <input class="input" id="op-bridge-token" placeholder="Must match operator token if set" />
+              </div>
+              <div class="row">
+                <button class="icon-btn primary" id="btn-save-operator">Save Operator</button>
+                <button class="icon-btn" id="btn-test-win-calc">Test: Open Calculator</button>
+              </div>
+              <pre class="code-block">Double-click: operators\windows\start-operator.bat
+Then open:    http://127.0.0.1:8787</pre>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">macOS / Linux &amp; Mobile Operators</h2>
+              <p class="card-desc">Installable PWA for Android &amp; iOS plus native shortcut automation guides included in <code>operators/</code>.</p>
+              <div class="list-item">
+                <div class="list-item-main">
+                  <div class="list-item-title">🐧 macOS / Linux Operator</div>
+                  <div class="list-item-sub">Run <code>bash operators/unix/assistant-operator.sh</code></div>
+                </div>
+                <span class="badge">Included</span>
+              </div>
+              <div class="list-item">
+                <div class="list-item-main">
+                  <div class="list-item-title">🤖 Android (Intents, Tasker &amp; Termux)</div>
+                  <div class="list-item-sub">Real call pickup/mute &amp; native app launching via <code>operators/mobile/android-shortcuts.md</code></div>
+                </div>
+                <span class="badge success">Guide Ready</span>
+              </div>
+              <div class="list-item">
+                <div class="list-item-main">
+                  <div class="list-item-title">🍎 iOS (Shortcuts &amp; CallKit Notes)</div>
+                  <div class="list-item-sub">See <code>operators/mobile/ios-shortcuts.md</code> for iPhone setup</div>
+                </div>
+                <span class="badge success">Guide Ready</span>
+              </div>
+              <button class="icon-btn primary mt-1 w-full hidden" id="btn-install-pwa">📲 Install App to Home Screen / Desktop</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 8. SETTINGS ==================== -->
+        <section class="view" id="view-settings">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Settings &amp; Personalization</h1>
+              <p class="page-subtitle">Rename your assistant instantly, pick male/female voice, configure all world languages &amp; optional AI API.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title">Assistant Identity (Instant Rename)</h2>
+              <form class="row" id="settings-rename-form">
+                <input class="input" id="set-assistant-name" placeholder="Assistant name (e.g. Nova, Jarvis, Aria)" style="flex:1;" required />
+                <button class="icon-btn primary" type="submit">Rename Now</button>
+              </form>
+              <div class="text-small text-muted mt-1">Or say by voice anytime: <em>"Change your name to Jarvis"</em></div>
+              <div class="mt-2">
+                <div class="text-small text-muted mb-1"><strong>Name History</strong> (click to revert):</div>
+                <div class="quick-chips" id="name-history-chips" style="justify-content:flex-start;"></div>
+              </div>
+              <div class="toggle-row mt-2">
+                <div><div class="toggle-label">Require Wake Word in Continuous Mode</div><div class="toggle-hint">Listen for your custom assistant name</div></div>
+                <label class="switch"><input type="checkbox" id="set-wake-enabled" /><span class="slider"></span></label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Voice Selection (Male / Female)</h2>
+              <div class="row mb-1">
+                <button class="icon-btn" id="btn-voice-female" style="flex:1;">♀️ Female Voice</button>
+                <button class="icon-btn" id="btn-voice-male" style="flex:1;">♂️ Male Voice</button>
+              </div>
+              <div class="field">
+                <label>Specific System Voice (Optional Override)</label>
+                <select class="select" id="set-voice-uri"></select>
+              </div>
+              <div class="grid-3">
+                <div class="field"><label>Speed: <span id="val-rate">1.0</span></label><input type="range" id="set-rate" min="0.7" max="1.4" step="0.05" value="1" /></div>
+                <div class="field"><label>Pitch: <span id="val-pitch">1.0</span></label><input type="range" id="set-pitch" min="0.6" max="1.5" step="0.05" value="1" /></div>
+                <div class="field"><label>Volume: <span id="val-vol">1.0</span></label><input type="range" id="set-vol" min="0.1" max="1.0" step="0.05" value="1" /></div>
+              </div>
+              <div class="row">
+                <button class="icon-btn primary" id="btn-preview-voice">🔊 Preview Voice</button>
+                <label class="row text-small" style="gap:6px;"><input type="checkbox" id="set-autospeak" /> Auto-speak replies</label>
+                <label class="row text-small" style="gap:6px;"><input type="checkbox" id="set-duck-audio" /> Duck video volume when speaking</label>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">All World Languages &amp; Display</h2>
+              <div class="field">
+                <label>Primary Language (Voice &amp; Text)</label>
+                <select class="select" id="set-lang"></select>
+              </div>
+              <div class="toggle-row">
+                <div><div class="toggle-label">Auto-Detect Typed Script Language</div><div class="toggle-hint">Automatically respond in Tamil, Hindi, Arabic, Chinese, Japanese, etc.</div></div>
+                <label class="switch"><input type="checkbox" id="set-lang-autodetect" /><span class="slider"></span></label>
+              </div>
+              <div class="grid-3 mt-2">
+                <div class="field">
+                  <label>Theme</label>
+                  <select class="select" id="set-theme">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Contrast</label>
+                  <select class="select" id="set-contrast">
+                    <option value="normal">Normal</option>
+                    <option value="high">High Contrast</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Font Size</label>
+                  <select class="select" id="set-font-scale">
+                    <option value="0.9">Compact</option>
+                    <option value="1">Default</option>
+                    <option value="1.15">Large</option>
+                  </select>
+                </div>
+              </div>
+              <button type="button" class="icon-btn primary w-full mt-1" id="btn-open-theme-gallery">🎨 Open Visual Theme &amp; Wallpaper Gallery (12 Themes)</button>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">AI Brain (Optional Live LLM in All Languages)</h2>
+              <p class="card-desc">Works 100% offline with built-in multilingual commands. Optionally connect Gemini, OpenAI, or local Ollama for unlimited AI answers in every language.</p>
+              <div class="field">
+                <label>Provider</label>
+                <select class="select" id="set-ai-provider">
+                  <option value="local">Built-in Offline Command Engine</option>
+                  <option value="gemini">Google Gemini API</option>
+                  <option value="openai">OpenAI / Compatible API</option>
+                  <option value="ollama">Local Ollama (Private PC)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>API Key (stored locally on your device only)</label>
+                <input class="input" type="password" id="set-ai-key" placeholder="Optional API key" />
+              </div>
+              <div class="grid-2">
+                <div class="field"><label>Model Name</label><input class="input" id="set-ai-model" placeholder="e.g. gemini-2.0-flash" /></div>
+                <div class="field"><label>Custom Endpoint</label><input class="input" id="set-ai-endpoint" placeholder="Optional URL" /></div>
+              </div>
+              <div class="row space-between">
+                <button class="icon-btn primary" id="btn-save-ai">Save AI Settings</button>
+                <button class="icon-btn danger" id="btn-factory-reset">⚠ Factory Reset</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" id="mobile-nav">
+    <button class="active" data-view="assistant"><span>🎙️</span><span>Assistant</span></button>
+    <button data-view="apps"><span>🚀</span><span>Apps</span></button>
+    <button data-view="news"><span>📰</span><span>News</span></button>
+    <button data-view="calls"><span>📞</span><span>Calls</span></button>
+    <button data-view="settings"><span>⚙️</span><span>More</span></button>
+  </nav>
+
+  <!-- Floating Mini-HUD (shown mid-app / mid-video) -->
+  <div class="floating-hud hidden" id="floating-hud">
+    <span class="dot listening"></span>
+    <span class="text-small" id="hud-label">Playing Video</span>
+    <button class="icon-btn" id="hud-pause-btn" style="height:30px;padding:0 10px;">⏸</button>
+    <button class="icon-btn" id="hud-talk-btn" style="height:30px;padding:0 10px;">🎙️</button>
+    <button class="icon-btn danger" id="hud-stop-btn" style="height:30px;padding:0 10px;">⏹</button>
+  </div>
+
+  <!-- Instant Rename Modal -->
+  <div class="overlay" id="rename-overlay">
+    <div class="modal" style="max-width:420px;">
+      <h2 class="card-title">Rename Your Assistant</h2>
+      <p class="card-desc">Changes take effect immediately — wake word, greetings, call announcements, and UI.</p>
+      <form id="modal-rename-form">
+        <div class="field">
+          <label>New Assistant Name</label>
+          <input class="input" id="modal-rename-input" required maxlength="24" placeholder="e.g. Jarvis, Aria, Friday, Kavi" />
+        </div>
+        <div class="quick-chips mb-1" style="justify-content:flex-start;">
+          <button type="button" class="chip" data-preset-name="Nova">Nova</button>
+          <button type="button" class="chip" data-preset-name="Aria">Aria</button>
+          <button type="button" class="chip" data-preset-name="Jarvis">Jarvis</button>
+          <button type="button" class="chip" data-preset-name="Kavi">Kavi</button>
+          <button type="button" class="chip" data-preset-name="Friday">Friday</button>
+        </div>
+        <div class="row space-between mt-2">
+          <button type="button" class="icon-btn" id="modal-rename-cancel">Cancel</button>
+          <button type="submit" class="icon-btn primary">Apply Instantly</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Voice-Guided Registration Onboarding Overlay -->
+  <div class="overlay" id="onboarding-overlay">
+    <div class="modal">
+      <div class="step-dots" id="ob-dots">
+        <span class="step-dot active"></span>
+        <span class="step-dot"></span>
+        <span class="step-dot"></span>
+        <span class="step-dot"></span>
+      </div>
+      <div id="ob-content"></div>
+      <div class="row space-between mt-2">
+        <button class="icon-btn" id="ob-prev">← Back</button>
+        <div class="row">
+          <button class="icon-btn" id="ob-skip">Skip Setup</button>
+          <button class="icon-btn primary" id="ob-next">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Incoming / Active Call Overlay -->
+  <div class="overlay" id="call-overlay">
+    <div class="modal call-modal">
+      <div class="caller-avatar ringing" id="call-avatar">👤</div>
+      <div class="badge mb-1" id="call-badge">Incoming Call</div>
+      <h2 style="margin:4px 0;font-size:1.5rem;" id="call-caller-name">Mom</h2>
+      <div class="text-muted text-small" id="call-caller-phone">+1-555-0101</div>
+      <div style="font-weight:700;font-size:1.1rem;margin-top:8px;color:var(--primary);" id="call-timer">Ringing...</div>
+      <div class="transcript-box mt-2" id="call-transcript" style="text-align:left;font-style:normal;white-space:pre-line;">Listening for "pickup", "answer it", "mute", or "decline"...</div>
+      <div class="call-actions" id="call-actions"></div>
+    </div>
+  </div>
+
+  <!-- Full Pin-to-Pin News Article Reader Modal -->
+  <div class="overlay" id="news-reader-overlay">
+    <div class="modal news-reader-modal">
+      <div class="row space-between mb-1">
+        <div class="row">
+          <span class="badge" id="nr-cat-badge">News</span>
+          <span class="badge success" id="nr-source-badge">Source</span>
+        </div>
+        <button class="icon-btn danger" id="nr-close-btn">✕ Close</button>
+      </div>
+
+      <h2 id="nr-title" style="margin:8px 0 4px;font-size:1.35rem;line-height:1.32;">Article Headline</h2>
+      <div class="text-small text-muted" id="nr-meta-line">Published • Author</div>
+
+      <img id="nr-hero-img" class="news-reader-hero hidden" alt="News illustration" />
+
+      <div class="pin-kv-grid" id="nr-pin-kv"></div>
+
+      <div class="pin-to-pin-box" id="nr-highlights-box">
+        <h4>📌 Pin-to-Pin Key Highlights</h4>
+        <ul id="nr-highlights-list"></ul>
+      </div>
+
+      <div class="row space-between mt-1">
+        <strong style="font-size:0.9rem;">📄 Full Detailed Report</strong>
+        <span class="text-small text-muted" id="nr-extract-status">Ready</span>
+      </div>
+      <div class="news-article-body" id="nr-body"></div>
+
+      <div class="news-impact-box hidden" id="nr-impact-box"></div>
+
+      <div class="hidden" id="nr-related-wrap" style="margin-bottom:12px;">
+        <div class="text-small text-muted mb-1"><strong>🔗 Related Coverage</strong></div>
+        <div id="nr-related-list" class="quick-chips" style="justify-content:flex-start;"></div>
+      </div>
+
+      <div class="row space-between mt-2" style="border-top:1px solid var(--border);padding-top:12px;">
+        <div class="row">
+          <button class="icon-btn primary" id="nr-listen-btn">🔊 Read Full Aloud</button>
+          <button class="icon-btn danger" id="nr-stop-btn">⏹ Stop</button>
+          <button class="icon-btn" id="nr-save-btn">☆ Save</button>
+          <button class="icon-btn" id="nr-copy-btn">📋 Copy</button>
+          <a class="icon-btn" id="nr-source-link" href="#" target="_blank" rel="noopener">↗ Original</a>
+        </div>
+        <div class="row">
+          <button class="icon-btn" id="nr-prev-btn">← Prev</button>
+          <button class="icon-btn" id="nr-next-btn">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lock Screen Overlay -->
+  <div class="overlay" id="lock-overlay">
+    <div class="modal call-modal">
+      <div style="font-size:3rem;">🔐</div>
+      <h2 style="margin:6px 0;" id="lock-title">Assistant Locked</h2>
+      <p class="text-muted text-small" id="lock-reason">Verify your identity to continue</p>
+      <button class="icon-btn primary w-full mt-2 hidden" id="lock-bio-btn">🫀 Unlock with Biometrics</button>
+      <form class="mt-2" id="lock-pin-form">
+        <input class="input" type="password" inputmode="numeric" id="lock-pin-input" placeholder="Enter your PIN" style="text-align:center;font-size:1.15rem;letter-spacing:0.25em;" />
+        <button class="icon-btn primary w-full mt-1" type="submit">Unlock with PIN</button>
+      </form>
+      <div class="text-small mt-1" id="lock-error" style="color:var(--danger);"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Modular Classic Scripts (works over both file:// and http://localhost) -->
+  <script src="./js/languages.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/security.js"></script>
+  <script src="./js/voice-engine.js"></script>
+  <script src="./js/assistant-core.js"></script>
+  <script src="./js/calls-engine.js"></script>
+  <script src="./js/news-weather.js"></script>
+  <script src="./js/themes.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
