@@ -2465,7 +2465,6 @@ Then open:    http://127.0.0.1:8787</pre>
   <div class="toast-container" id="toast-container"></div>
 
   <script>
-// Auto-clear any stale Service Worker from earlier partial GitHub uploads
 if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){}); }
 </script>
 <script>
@@ -5869,8 +5868,25 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().t
   }
 
   // ---------- Persistence & History ----------
+  function syncAndroidBridge() {
+    if (window.AndroidAssistant && typeof window.AndroidAssistant.setCallSettings === 'function') {
+      try {
+        window.AndroidAssistant.setCallSettings(JSON.stringify({
+          assistantName: state.assistant.name || 'Nova',
+          language: state.language.selected || 'en-US',
+          voiceGender: state.assistant.voiceGender || 'female',
+          autoAnswer: state.calls.autoAnswerMode !== 'off',
+          autoAnswerDelay: Number(state.calls.autoAnswerDelaySec || 5),
+          autoSpeaker: !!state.calls.autoSpeakerOnAnswer,
+          announceCalls: true
+        }));
+      } catch {}
+    }
+  }
+
   function persist() {
     Storage.saveState(state);
+    syncAndroidBridge();
   }
 
   function addHistory(entry) {
@@ -6211,7 +6227,17 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().t
       return;
     }
 
-    // 2. Try native PC/Laptop bridge first if connected
+    // 2. Native Android APK app launcher (when running inside the installed Android app)
+    if (window.AndroidAssistant && typeof window.AndroidAssistant.launchApp === 'function') {
+      try {
+        if (window.AndroidAssistant.launchApp(app.name) || (app.webUrl && window.AndroidAssistant.launchApp(app.webUrl))) {
+          toast(`Launched ${app.name}!`, 'success');
+          return;
+        }
+      } catch {}
+    }
+
+    // 3. Try native PC/Laptop bridge first if connected
     const bridge = await Core.callOperatorBridge(state, 'open-app', {
       name: app.name,
       command: app.winCmd || app.webUrl
@@ -7767,6 +7793,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().t
     });
 
     applyUI();
+    syncAndroidBridge();
     renderApps();
     renderThemeGallery();
     renderNewsControls();
